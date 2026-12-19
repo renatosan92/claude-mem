@@ -139,6 +139,10 @@ describe('ContextCacheService invalidation', () => {
   };
 
   beforeEach(async () => {
+    // The cache dir lives in the run's shared data dir; variants another test file
+    // left there (such as a "workspace" project) would be re-rendered on start and
+    // counted below as renders these writes caused.
+    rmSync(contextCacheDir(), { recursive: true, force: true });
     tempDir = mkdtempSync(join(tmpdir(), 'claude-mem-context-cache-'));
     renders = [];
     renderCount = 0;
