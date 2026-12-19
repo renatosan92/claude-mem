@@ -20,7 +20,10 @@ jobs:
       - name: Install Bun (worker runtime + test runner)
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          # Pinned: on Bun 1.5.0 about 60 tests that pass on 1.4.4 fail, on main
+          # as well (mostly files that stub modules with mock.module). Move this
+          # forward once the suite passes on the newer Bun.
+          bun-version: 1.4.4
 
       # The repo intentionally gitignores package-lock.json (.gitignore), so
       # `cache: 'npm'` and `npm ci` (both require a committed lockfile) cannot
@@ -88,7 +91,7 @@ jobs:
       - name: Install Bun (worker runtime + test runner)
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
 
       - name: Install uv (with cache)
         uses: astral-sh/setup-uv@v5
@@ -179,7 +182,7 @@ jobs:
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
 
       - name: Install sync-hub dependencies
         working-directory: workers/sync-hub
@@ -226,7 +229,7 @@ jobs:
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
 
       - name: Install repository dependencies
         run: npm install --no-audit --no-fund
@@ -261,7 +264,7 @@ jobs:
       - name: Install Bun (worker runtime + test runner)
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
 
       # See note in the build job: no committed root lockfile, so npm install.
       - name: Install dependencies
@@ -304,7 +307,7 @@ jobs:
       - name: Install Bun
         uses: oven-sh/setup-bun@v2
         with:
-          bun-version: latest
+          bun-version: 1.4.4
 
       # See note in the build job: no committed lockfile, so npm install.
       - name: Install dependencies
