@@ -639,6 +639,17 @@ type ProcessQuery = (
   args: string[],
 ) => Pick<SpawnSyncReturns<string>, 'error' | 'status' | 'signal' | 'stdout' | 'stderr'>;
 
+/**
+ * On Linux, procps `pgrep` matches against a command line it first escapes for
+ * the current locale: under C/POSIX every non-ASCII byte becomes `?`, so a data
+ * dir such as `~/Mi Drive/…` with an accent or emoji never matches and the
+ * sweep reports nothing left. Run the tools under a UTF-8 locale there.
+ */
+function runProcessQuery(command: string, args: string[]): ReturnType<ProcessQuery> {
+  const env = process.platform === 'linux' ? { ...process.env, LC_ALL: 'C.UTF-8' } : process.env;
+  return spawnSync(command, args, { encoding: 'utf8', env });
+}
+
 /** `text` as a POSIX extended regex that matches only itself: `pgrep -f` takes a regex, and a checkout path may hold `.`, `(` or `+`. */
 function extendedRegexLiteral(text: string): string {
   return text.replace(/[.[\\()*+?{|^$]/g, '\\$&');
@@ -654,7 +665,7 @@ function extendedRegexLiteral(text: string): string {
  */
 export function processesStillUsingArm(
   arm: Pick<EvalArm, 'name' | 'dataDirectory' | 'port'>,
-  query: ProcessQuery = (command, args) => spawnSync(command, args, { encoding: 'utf8' }),
+  query: ProcessQuery = runProcessQuery,
 ): number[] {
   const pidsFoundBy = (command: string, args: string[]): number[] => {
     const result = query(command, args);

@@ -673,6 +673,14 @@ describe('ProcessManager', () => {
           worker.once('error', reject);
         });
         if (!worker.pid) throw new Error('Worker test process did not receive a PID');
+        // Under Bun, 'spawn' can fire before the child has exec'd, while its
+        // /proc cmdline still shows the test runner; wait for the worker's own.
+        const cmdlinePath = `/proc/${worker.pid}/cmdline`;
+        const deadline = Date.now() + 5_000;
+        while (!readFileSync(cmdlinePath, 'utf-8').includes('worker-service.cjs')) {
+          if (Date.now() > deadline) throw new Error('Worker test process never showed its own command line');
+          await new Promise(resolve => setTimeout(resolve, 10));
+        }
         writeFileSync(PID_FILE, JSON.stringify({
           pid: worker.pid,
           port: 37777,

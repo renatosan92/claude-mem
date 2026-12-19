@@ -1,4 +1,6 @@
-import { afterAll, afterEach, beforeAll, describe, expect, it, mock } from 'bun:test';
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, mock } from 'bun:test';
+import { rmSync } from 'fs';
+import { join } from 'path';
 
 import * as realRuntimeSelector from '../../src/services/hooks/runtime-selector.js';
 
@@ -36,6 +38,7 @@ const { generateContextWithStats, generateServerContextWithStats, generateServer
   await import('../../src/services/context/ContextBuilder.js');
 const { CONTEXT_OUTPUT_LIMIT } = await import('../../src/services/context/ContextBudget.js');
 const { ModeManager } = await import('../../src/services/domain/ModeManager.js');
+const { OBSERVER_HEALTH_FILENAME } = await import('../../src/shared/observer-health.js');
 
 const serverRuntime = () => ({
   runtime: 'server' as const,
@@ -76,6 +79,14 @@ function observationRow(index: number, extra: Record<string, unknown> = {}) {
 
 beforeAll(() => {
   ModeManager.getInstance().loadMode('code');
+});
+
+// The session-start block appends the observer-health banner, read from the run's
+// shared data dir. Provider tests elsewhere in the run leave failure and quota
+// records there, so a test that expects no banner clears that record first.
+const observerHealthPath = () => join(process.env.CLAUDE_MEM_DATA_DIR!, OBSERVER_HEALTH_FILENAME);
+beforeEach(() => {
+  rmSync(observerHealthPath(), { force: true });
 });
 
 afterEach(() => {
