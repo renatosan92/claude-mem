@@ -246,7 +246,9 @@ describe('ChromaSync Vector Sync Integration', () => {
       } catch (error) {
         expect(error).toBeDefined();
       }
-    });
+    // With uvx present this starts chroma-mcp for real; on a cold uv cache
+    // that first launch downloads it and runs past bun's 5s default.
+    }, 60_000);
   });
 
   describe('Process leak prevention (Issue #761)', () => {
