@@ -52,9 +52,11 @@ jobs:
       #
       # Scoped to tests/ because workers/sync-hub/test is a vitest-pool-workers
       # suite (imports cloudflare:test — unresolvable under bun test); it runs
-      # in the dedicated sync-hub job below.
+      # in the dedicated sync-hub job below. The leading ./ makes bun read a
+      # path, not a name filter: bare `tests` also matched mods/*/tests, whose
+      # Claude Code mod tests import claude-code/testing and fail under bun.
       - name: Test
-        run: bun test tests
+        run: bun test ./tests
 
       # openclaw's suite lives outside tests/ (openclaw/src/index.test.ts), so
       # the scoped step above no longer reaches it — run it explicitly.
